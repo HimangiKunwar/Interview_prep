@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Interview Prep</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+            /* Custom font for a clean look */
+            body {
+                font-family: 'Inter', sans-serif;
+            }
+        </style>
+    </head>
+    <body class="relative min-h-screen flex flex-col items-center justify-center p-4 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center bg-fixed" style="background-image: url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');">
+            <div class="absolute inset-0 bg-black opacity-60"></div>
+        </div>
+
+        <nav class="relative z-20 w-full max-w-2xl bg-gray-800 bg-opacity-75 backdrop-blur-md rounded-lg shadow-xl p-4 flex justify-between items-center mb-6">
+            <a href="{% url 'index' %}" class="text-xl font-bold text-white hover:text-blue-300 transition duration-300">Interview Prep</a>
+            <div class="space-x-4">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'my_score' %}" class="text-white hover:text-blue-300 font-medium transition duration-300">My Scores</a>
+                    <a href="{% url 'logout_view' %}" class="bg-red-500 hover:bg-red-600 text-white font-medium py-1 px-4 rounded-md transition duration-300">Logout</a>
+                {% else %}
+                    <a href="{% url 'login_view' %}" class="text-white hover:text-blue-300 font-medium transition duration-300">Login</a>
+                    <a href="{% url 'register' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-1 px-4 rounded-md transition duration-300">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+        <div class="relative z-10 bg-white p-8 rounded-lg shadow-2xl w-full max-w-2xl transform transition-all duration-300 hover:scale-105">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-6 text-center">Interview Prep App</h1>
+
+            <form action="{% url 'get_question' %}" method="get" class="mb-8 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <label for="role-select" class="text-lg font-medium text-gray-700">Select Role:</label>
+                <select id="role-select" name="role" class="block w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700">
+                    {% for r in roles %}
+                        <option value="{{ r }}" {% if selected_role == r %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="w-full sm:w-auto bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150 ease-in-out shadow-md">
+                    Get Question
+                </button>
+            </form>
+
+            {% if question %}
+                <div class="mb-8 p-6 bg-blue-50 border-l-4 border-blue-500 text-blue-800 rounded-lg shadow-sm">
+                    <h2 class="text-xl font-semibold mb-3">Question:</h2>
+                    <p class="text-gray-700 text-lg">{{ question }}</p>
+                </div>
+
+                <form action="{% url 'evaluate' %}" method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="role" value="{{ selected_role }}">
+                    <input type="hidden" name="question" value="{{ question }}">
+                    <label for="answer-textarea" class="block text-lg font-medium text-gray-700">Your Answer:</label>
+                    <textarea id="answer-textarea" name="answer" rows="8" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-400 resize-y" placeholder="Type your answer here..."></textarea>
+                    <button type="submit" class="w-full bg-green-600 text-white px-6 py-3 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition duration-150 ease-in-out shadow-md text-lg font-semibold">
+                        Submit Answer
+                    </button>
+                </form>
+            {% endif %} 
+        </div>
+    </body>
+</html>
